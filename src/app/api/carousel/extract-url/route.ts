@@ -6,6 +6,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { generateText } from 'ai'
+import { SONNET_MODEL, SONNET_OPTIONS } from '@/lib/claude'
 import { createClient } from '@/lib/supabase/server'
 
 export const maxDuration = 30
@@ -64,7 +65,8 @@ export async function POST(req: NextRequest) {
   // Let Claude pick the best brand primary + font pairing
   const anthropic = createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
   const { text } = await generateText({
-    model: anthropic('claude-sonnet-4-5-20250929'),
+    model: anthropic(SONNET_MODEL),
+    providerOptions: SONNET_OPTIONS,
     messages: [{
       role: 'user',
       content: `Du bist ein Branding-Experte. Analysiere die Website "${url}":

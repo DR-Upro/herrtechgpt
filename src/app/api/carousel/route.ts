@@ -12,6 +12,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { generateText } from 'ai'
+import { SONNET_MODEL, SONNET_OPTIONS } from '@/lib/claude'
 import { createClient } from '@/lib/supabase/server'
 import { chargeCredits, hasActionAccess, refundCredits } from '@/lib/monetization'
 
@@ -102,7 +103,8 @@ export async function POST(req: NextRequest) {
   // ─── Refine mode ────────────────────────────────────────────────────────────
   if (refinePrompt && currentSlides) {
     const { text } = await generateText({
-      model: anthropic('claude-sonnet-4-5-20250929'),
+      model: anthropic(SONNET_MODEL),
+      providerOptions: SONNET_OPTIONS,
       messages: [{
         role: 'user',
         content: `Du bist ein Social-Media-Experte. Hier sind die aktuellen Karussell-Slides und Brand-Farbe:
@@ -143,7 +145,8 @@ Gib NUR valides JSON zurück:
   const count = Math.max(5, Math.min(10, Number(slideCount) || 7))
 
   const { text } = await generateText({
-    model: anthropic('claude-sonnet-4-5-20250929'),
+    model: anthropic(SONNET_MODEL),
+    providerOptions: SONNET_OPTIONS,
     messages: [{
       role: 'user',
       content: `Du bist ein Social-Media-Experte für Instagram-Karussells. Baue aus diesem Text einen Karussell-Narrative-Arc mit genau ${count} Slides.

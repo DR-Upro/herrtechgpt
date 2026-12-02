@@ -1,4 +1,5 @@
 import { streamText, generateText, UIMessage } from 'ai'
+import { SONNET_MODEL, SONNET_OPTIONS } from '@/lib/claude'
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { createClient } from '@/lib/supabase/server'
 import { getAgent } from '@/lib/agents'
@@ -225,12 +226,14 @@ export async function POST(req: Request) {
   }
 
   const result = streamText({
-    model: anthropic('claude-sonnet-4-5-20250929'),
+    model: anthropic(SONNET_MODEL),
+    providerOptions: SONNET_OPTIONS,
     system: fullSystemPrompt,
     messages,
-    // 16k Output-Tokens: deckt komplette Blueprints, mehrteilige Skripte
+    // 21k Output-Tokens: deckt komplette Blueprints, mehrteilige Skripte
     // und lange Strukturen ab, ohne dass der User "weiter" sagen muss.
-    maxOutputTokens: 16000,
+    // (Sonnet 5.5 zählt ~30 % mehr Tokens als 4.5 — vorher 16k.)
+    maxOutputTokens: 21000,
     onFinish: async ({ text }) => {
       // User wurde bereits oben gespeichert — hier nur noch Assistant.
       await supabase.from('messages').insert({
@@ -256,7 +259,8 @@ export async function POST(req: Request) {
         let newTitle: string | null = null
         try {
           const { text: title } = await generateText({
-            model: anthropic('claude-sonnet-4-5-20250929'),
+            model: anthropic(SONNET_MODEL),
+            providerOptions: SONNET_OPTIONS,
             system:
               'Generiere einen sehr kurzen Titel (3-5 Wörter, auf Deutsch) für diese Unterhaltung basierend auf der ersten Nachricht des Nutzers. Antworte nur mit dem Titel, ohne Anführungszeichen, ohne Satzzeichen am Ende.',
             prompt: lastUserMessage.content,

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient as createAdminClient } from '@supabase/supabase-js'
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { generateText } from 'ai'
+import { SONNET_MODEL, SONNET_OPTIONS } from '@/lib/claude'
 import {
   chunkText,
   categorize,
@@ -267,7 +268,8 @@ export async function GET(req: NextRequest) {
       try {
         const anthropic = createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
         const { text } = await generateText({
-          model: anthropic('claude-sonnet-4-5-20250929'),
+          model: anthropic(SONNET_MODEL),
+          providerOptions: SONNET_OPTIONS,
           messages: [{
             role: 'user',
             content: `Du bist ein Content-Kurator. Neue Videos wurden hinzugefügt. Prüfe, ob sie ältere Videos inhaltlich überholen.

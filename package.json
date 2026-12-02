@@ -11,7 +11,7 @@
     "skool:import": "node --env-file=.env.local scripts/import-skool-members.mjs"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^3.0.64",
+    "@ai-sdk/anthropic": "^3.0.146",
     "@ai-sdk/react": "^3.0.140",
     "@anthropic-ai/sdk": "^0.90.0",
     "@dnd-kit/core": "^6.3.1",

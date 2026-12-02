@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { generateText } from 'ai'
+import { SONNET_MODEL, SONNET_OPTIONS } from '@/lib/claude'
 import { createClient } from '@/lib/supabase/server'
 
 const PAIRING_IDS = ['editorial', 'modern', 'warm', 'technical', 'bold', 'classic', 'rounded'] as const
@@ -21,7 +22,8 @@ export async function POST(req: NextRequest) {
   const anthropic = createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
 
   const { text } = await generateText({
-    model: anthropic('claude-sonnet-4-5-20250929'),
+    model: anthropic(SONNET_MODEL),
+    providerOptions: SONNET_OPTIONS,
     messages: [{
       role: 'user',
       content: `Du bist ein Branding-Experte. Analysiere diese CI-Beschreibung und wähle eine Primärfarbe + passendes Font-Pairing für ein Instagram-Karussell-Tool.

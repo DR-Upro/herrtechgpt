@@ -1,5 +1,6 @@
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { generateText } from 'ai'
+import { SONNET_MODEL, SONNET_OPTIONS } from '@/lib/claude'
 
 export async function GET() {
   const key = process.env.ANTHROPIC_API_KEY
@@ -8,11 +9,12 @@ export async function GET() {
     const anthropic = createAnthropic({ apiKey: key })
 
     const { text } = await generateText({
-      model: anthropic('claude-sonnet-4-5-20250929'),
+      model: anthropic(SONNET_MODEL),
+      providerOptions: SONNET_OPTIONS,
       prompt: 'Say "Hello"',
     })
 
-    return Response.json({ success: true, model: 'claude-sonnet-4-5-20250929', text })
+    return Response.json({ success: true, model: SONNET_MODEL, text })
   } catch {
     // Try claude-3-5-sonnet
     try {

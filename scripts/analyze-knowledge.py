@@ -153,8 +153,9 @@ Hier sind die Videos:
             "content-type": "application/json",
         },
         json={
-            "model": "claude-sonnet-4-5-20250929",
-            "max_tokens": 4096,
+            "model": "claude-sonnet-5-5",
+            "max_tokens": 5400,
+            "thinking": {"type": "between_tools"},  # Sonnet 5.5: kein Vorab-Denken
             "messages": [{"role": "user", "content": prompt}]
         }
     )
@@ -162,7 +163,7 @@ Hier sind die Videos:
     resp = r.json()
     if "content" not in resp:
         raise Exception(f"API Fehler: {resp.get('error', resp)}")
-    text = resp["content"][0]["text"]
+    text = "".join(b.get("text", "") for b in resp["content"] if b.get("type") == "text")
 
     # JSON aus Antwort extrahieren
     match = re.search(r'\[.*\]', text, re.DOTALL)

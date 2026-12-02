@@ -44,7 +44,7 @@ ANTHROPIC_KEY = os.environ.get("ANTHROPIC_API_KEY", "")  # für Übersetzung nic
 
 CHUNK_WORDS    = 500   # Wörter pro Chunk
 LANGUAGE       = "de"  # Default — per --language en|... überschreibbar
-TRANSLATE_MODEL = "claude-sonnet-4-5-20250929"
+TRANSLATE_MODEL = "claude-sonnet-5-5"  # 4.5 am 30.11.2026 abgeschaltet
 
 # Nur wirklich irrelevante Videos überspringen
 # Live Calls werden INKLUDIERT — sie sind die aktuellsten Quellen!
@@ -199,14 +199,15 @@ def translate_chunks_to_german(chunks: list, source_lang: str) -> Optional[list]
                 },
                 json={
                     "model": TRANSLATE_MODEL,
-                    "max_tokens": 4000,
+                    "max_tokens": 5200,
+                    "thinking": {"type": "between_tools"},  # Sonnet 5.5: kein Vorab-Denken
                     "messages": [{"role": "user", "content": prompt}],
                 },
                 timeout=300,
             )
             r.raise_for_status()
             data = r.json()
-            german_text = data["content"][0]["text"].strip()
+            german_text = "".join(b.get("text", "") for b in data["content"] if b.get("type") == "text").strip()
             if not german_text:
                 print(f"    ❌ Schnipsel {idx}/{len(chunks)}: leere Übersetzung")
                 return None

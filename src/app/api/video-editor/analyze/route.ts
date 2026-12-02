@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
+import { SONNET_MODEL } from '@/lib/claude'
 import type { TranscriptSegment, SceneAnalysis } from '@/lib/video/types'
 import { createClient } from '@/lib/supabase/server'
 import { chargeCredits, hasActionAccess, refundCredits } from '@/lib/monetization'
@@ -54,8 +55,13 @@ export async function POST(req: NextRequest) {
       .join('\n')
 
     const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-5-20250929',
-      max_tokens: 4096,
+      model: SONNET_MODEL,
+      // Sonnet 5.5 zählt ~30 % mehr Tokens als 4.5 → 5400 statt 4096.
+      max_tokens: 5400,
+      // Kein Vorab-Denken wie bisher auf 4.5. SDK 0.90 kennt 'between_tools' noch
+      // nicht im Typ, die API nimmt es an ('disabled' wäre auf 5.5 ein 400er).
+      thinking: { type: 'between_tools' } as unknown as Anthropic.ThinkingConfigParam,
+      output_config: { effort: 'high' },
       messages: [
         {
           role: 'user',
@@ -91,7 +97,10 @@ NUR das JSON-Array, kein Markdown, kein Text drumherum.`,
       ],
     })
 
-    const text = response.content[0].type === 'text' ? response.content[0].text : ''
+    // Sonnet 5.5 kann thinking-Blöcke vor den Text stellen — Text nach Typ lesen.
+    const text = response.content
+      .map((block) => (block.type === 'text' ? block.text : ''))
+      .join('')
 
     // Parse JSON from response
     let scenes: SceneAnalysis[] = []

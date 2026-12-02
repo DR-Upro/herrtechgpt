@@ -2,6 +2,7 @@ import { createClient } from '@/lib/supabase/server'
 import { NextResponse } from 'next/server'
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { generateText } from 'ai'
+import { SONNET_MODEL, SONNET_OPTIONS } from '@/lib/claude'
 import { hasActionAccess } from '@/lib/monetization'
 
 export const maxDuration = 60
@@ -39,7 +40,8 @@ ${transcript}
 Antworte auf Deutsch, strukturiert und praxisnah.`
 
   const { text } = await generateText({
-    model: anthropic('claude-sonnet-4-5-20250929'),
+    model: anthropic(SONNET_MODEL),
+    providerOptions: SONNET_OPTIONS,
     system: systemPrompt,
     prompt: userPrompt,
   })

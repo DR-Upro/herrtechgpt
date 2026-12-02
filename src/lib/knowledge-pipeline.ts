@@ -1,5 +1,6 @@
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { generateText } from 'ai'
+import { SONNET_MODEL, SONNET_OPTIONS } from '@/lib/claude'
 
 const CHUNK_WORDS = 500
 
@@ -49,7 +50,8 @@ export function chunkText(
 export async function categorize(title: string, previewText: string): Promise<string[]> {
   const anthropic = createAnthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
   const { text } = await generateText({
-    model: anthropic('claude-sonnet-4-5-20250929'),
+    model: anthropic(SONNET_MODEL),
+    providerOptions: SONNET_OPTIONS,
     messages: [{
       role: 'user',
       content: `Ordne diesen Inhalt den passenden Agenten zu.
@@ -117,7 +119,8 @@ export async function translateChunksToGerman(
   try {
     return await mapWithLimit(chunks, TRANSLATE_CONCURRENCY, async (chunk) => {
       const { text } = await generateText({
-        model: anthropic('claude-sonnet-4-5-20250929'),
+        model: anthropic(SONNET_MODEL),
+        providerOptions: SONNET_OPTIONS,
         messages: [{
           role: 'user',
           content:
